@@ -1,7 +1,7 @@
 # Prefix
 Prefix helps engineers and founders estimate how much of their monthly LLM bill they could avoid. Compare multiple workloads, inspect assumptions and share a cost report without signing in.
 
-[Watch the local demo](screens/demo.webm) · Deployment pending verification
+[Watch the local demo](screens/demo.webm) · [Live calculator](https://prefix-production-62f8c549.up.railway.app)
 
 ![Editor](screens/editor.png)
 ![Savings report](screens/report.png)

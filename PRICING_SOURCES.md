@@ -41,8 +41,11 @@ Short standard prompts, peak DeepSeek rates. Batch applies only where listed. No
 ## Mistral
 - Mistral Large 4: input $0.7 / output $2.1 per 1M tokens — https://docs.mistral.ai/models/mistral-large-4-0 — checked 2026-12-23
 - Prompt caching: write $0.7 / read $0.07 per 1M tokens — https://docs.mistral.ai/models/mistral-large-4-0 — checked 2026-12-23
+- Batch: input $0.35 / output $1.05 — https://docs.mistral.ai/models/mistral-large-4-0 — checked 2026-12-23
 - Mistral Small 4: input $0.15 / output $0.6 per 1M tokens — https://docs.mistral.ai/models/mistral-small-4-0-26-03 — checked 2026-12-23
+- Batch: input $0.075 / output $0.3 — https://docs.mistral.ai/models/mistral-small-4-0-26-03 — checked 2026-12-23
 - Ministral 3B: input $0.1 / output $0.1 per 1M tokens — https://docs.mistral.ai/models/ministral-3-3b-25-12 — checked 2026-12-23
+- Batch: input $0.05 / output $0.05 — https://docs.mistral.ai/models/ministral-3-3b-25-12 — checked 2026-12-23
 
 ## DeepSeek
 - DeepSeek V4 Pro: input $1.32 / output $3.96 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-23
@@ -53,4 +56,12 @@ Short standard prompts, peak DeepSeek rates. Batch applies only where listed. No
 ## Groq
 - Qwen3.8 27B: input $0.8 / output $4 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-23
 - GPT OSS 120B: input $0.33 / output $0.71 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-23
+- Prompt caching: write $0.33 / read $0.165 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-23
+- Batch: input $0.165 / output $0.355 — https://console.groq.com/docs/models — checked 2026-12-23
 - GPT OSS 20B: input $0.17 / output $0.36 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-23
+- Prompt caching: write $0.17 / read $0.085 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-23
+- Batch: input $0.085 / output $0.18 — https://console.groq.com/docs/models — checked 2026-12-23
+
+## Discount eligibility verified 2026-12-24
+- [Mistral batch processing](https://docs.mistral.ai/capabilities/batch) gives a 50% discount. Check job deadlines before moving time-sensitive workloads.
+- [Groq batch](https://console.groq.com/docs/batch) gives both GPT OSS models 50% off without stacking. [Groq prompt caching](https://console.groq.com/docs/prompt-caching) discounts eligible cached inputs by 50% with no additional write fee. No discount assumed on preview Qwen.

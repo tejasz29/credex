@@ -13,8 +13,8 @@
 **Tomorrow:** Compare model tiers, add cache and batch math, and build the editable workload form.
 
 ## Day 3 — 2026-12-24
-**Hours worked:** 0.2 so far  
-**Shipped today:** Local workload editor, tier comparison, storage, share cards, lead capture, AI adapter, screenshots and browser tests.  
+**Hours worked:** 0.5 so far  
+**Shipped today:** Strict TypeScript editor, 16 tests, revised batch and routing math, local workload editor, tier comparison, storage, share cards, lead capture, AI adapter, screenshots and browser tests.  
 **Learned:** A cache test expected Opus to stay selected. Carbon had cheaper writes, so the test now isolates Haiku on extraction with short outputs.  
 **Stuck on:** Live integrations and interview evidence. DeepSeek publishes two text options. Using both and avoiding duplicate aliases.  
 **Tomorrow:** Validate recommendations against more model documentation and incorporate interview findings if available.

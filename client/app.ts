@@ -70,6 +70,7 @@ function results(data:Report|null){
  if(!data){main.textContent='Report unavailable.';return}
  const {current,after,lines}=data,s=current-after
  main.innerHTML=`<div class="hero"><div><span class="tag">Public cost report / 02</span><h1>${money(s)} saved monthly</h1></div><button id="copy">Copy public link ↗</button><a href="/">New estimate</a></div>
+ <p>Before commitment: ${money(after+lines.reduce((sum,w)=>sum+w.levers.Commit,0))} / month. Headline estimates include the illustrative 20% discount on qualifying lines.</p>
  <section class="stats dark">${['Today / month','Optimized / month','Annual savings'].map((v,i)=>`<div>${v}<b>${money([current,after,s*12][i])}</b></div>`).join('')}</section>
  ${s>1000?`<section class="dark"><h2>Review your savings with Meterline</h2><a class="button" style="display:inline-block" href="${booking||'#save'}">Request a call ↗</a></section>`:''}
  <article><h2>Where savings come from</h2>${Object.keys(lines[0].levers).map(k=>{
