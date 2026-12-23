@@ -1,0 +1,6 @@
+# Checks
+Run npm test on Node 24 after npm ci.
+
+- cost.test.mjs checks separate input/output rates and rejects negative volume.
+- engine.test.mjs checks commitment order, no cache on fully batched traffic, cache write premiums, short prefixes and reconciliation across every task, model and quality combination. Intake cases accept valid inferred fields and reject unknown models, invalid percentages and extra contact fields.
+- Run npx playwright install chromium then node smoke.mjs for the additional integration check. It starts an isolated in-memory server, verifies fallback, add/remove and reload, checks the public report and PNG, checks mobile width and verifies private email separation. It refreshes screenshots.

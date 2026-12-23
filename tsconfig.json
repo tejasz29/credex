@@ -1,0 +1,1 @@
+{"compilerOptions":{"strict":true,"allowJs":true,"allowImportingTsExtensions":true,"noEmit":true,"module":"NodeNext","target":"es2023","skipLibCheck":true},"include":["*.ts"]}
