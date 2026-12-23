@@ -1,5 +1,5 @@
 import {z} from 'zod'
-import {monthlyCost} from './cost.mjs'
+import {monthlyCost} from './cost.ts'
 
 export const tasks=['Chat','Extraction / classification','Summary','Code','RAG / Q&A','Agent']
 export const quality=['Cheapest that works','Good enough','Must stay frontier']
