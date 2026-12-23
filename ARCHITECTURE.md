@@ -6,7 +6,7 @@ Browser → /intake → atomic budget counter → OpenAI → strict Zod parser
 /lead → separate private record → Resend → snapshot link
 ~~~
 
-Vanilla DOM forms need little downloaded code and work without a frontend build. Node 24 runs TypeScript directly. The server owns validation, pricing and secrets. Only a catalog and structured report data reach the browser. PostgreSQL provides atomic increments shared by replicas. SQLite is for a single process with durable disk.
+Vanilla DOM forms keep this short editing flow lightweight and avoid a runtime framework. The custom UI uses original CSS. Strict TypeScript checks the browser, calculator and server together. The build emits only client/app.ts as JavaScript for browser compatibility. Node 24 runs server TypeScript directly. Tests and ESLint configuration use plain JavaScript to work with native runners without a separate test compilation step. The server owns validation, pricing and secrets. Only a catalog and structured report data reach the browser. PostgreSQL provides atomic increments shared by replicas. SQLite is for a single process with durable disk.
 
 Intake limits descriptions to 1,200 UTF-16 units, JSON bodies to 16 KB, responses to 1,800 tokens and requests to 12 seconds. A UTC day allows eight attempts per IP, five lead submissions per IP and 100 intake attempts globally. Reserve before calling and never refund ambiguous failures. With GPT-6 Luna at $0.10/$0.50 per million, even budgeting 50,000 input tokens per attempt yields 100 × (0.005 + 0.0009) = $0.59. Use a dedicated key, persistent counters and recheck pricing before switching models. Exhaustion or malformed output leaves manual entry available.
 
