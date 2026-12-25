@@ -20,8 +20,8 @@
 **Tomorrow:** Validate recommendations against more model documentation and incorporate interview findings if available.
 
 ## Day 4 — 2026-12-25
-**Hours worked:** 0.2 so far  
-**Shipped today:** Draft recovery, confirmed reset, an evidence table for 18 models and tests for catalog consistency and editor persistence. Prepared Phase 2 on a branch with budget reservations, opt-in handling, mock integration tests and a snapshot utility.  
+**Hours worked:** 0.3 so far  
+**Shipped today:** Draft recovery, confirmed reset, an evidence table for 18 models and tests for catalog consistency and editor persistence. Prepared Phase 2 on a branch with budget reservations, opt-in handling, mock integration tests and a snapshot utility. Audited both live pages and fixed a footer layout shift locally.  
 **Learned:** The new pricing test exposed that batch entries relied on the page heading for units. Each row now gives the unit explicitly.  
-**Stuck on:** Production backup needs an authenticated container shell. Live provider verification and customer interviews are outstanding.  
+**Stuck on:** Production backup needs an authenticated container shell. Live report performance was 79–81. Recheck after deployment. Provider verification and interviews remain open.  
 **Tomorrow:** Review the mobile results and use interview findings to refine the recommendations.
