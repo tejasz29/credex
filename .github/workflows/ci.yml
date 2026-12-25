@@ -1,7 +1,7 @@
 name: Checks
 on:
   push:
-    branches: [main]
+    branches: [main, phase-2]
   pull_request:
 permissions:
   contents: read
@@ -18,3 +18,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - name: Install Chromium for browser checks
+        run: npx playwright install --with-deps chromium --only-shell
+      - name: Exercise the workload and report flows
+        run: node smoke.mjs
