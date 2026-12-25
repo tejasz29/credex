@@ -17,3 +17,5 @@ The browser suite also checks the call link and three alternatives for a large w
 The browser suite delays a simulated intake response during a manual edit and verifies the newer request count survives. It also checks that successful intake marks inferred fields, removes individual markers when edited and waits for submission.
 
 The catalog suite also verifies that PROMPTS.md reproduces the exact current instructions and structured schema serialized by the intake adapter.
+
+Snapshot verification also changes a synthetic lead and counter without changing table sizes. The test checks that --verify-only rejects both changes and keeps the email out of logs.
