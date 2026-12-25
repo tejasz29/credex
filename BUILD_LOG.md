@@ -18,3 +18,10 @@
 **Learned:** A cache test expected Opus to stay selected. Carbon had cheaper writes, so the test now isolates Haiku on extraction with short outputs.  
 **Stuck on:** Live integrations and interview evidence. DeepSeek publishes two text options. Using both and avoiding duplicate aliases.  
 **Tomorrow:** Validate recommendations against more model documentation and incorporate interview findings if available.
+
+## Day 4 — 2026-12-25
+**Hours worked:** <0.1 so far  
+**Shipped today:** Draft recovery, confirmed reset, an evidence table for 18 models and tests for catalog consistency and editor persistence.  
+**Learned:** The new pricing test exposed that batch entries relied on the page heading for units. Each row now gives the unit explicitly.  
+**Stuck on:** Live integration checks and customer interviews are outstanding.  
+**Tomorrow:** Review the mobile results and use interview findings to refine the recommendations.
