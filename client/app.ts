@@ -28,23 +28,29 @@ async function post<K extends keyof Responses>(path:K,data:unknown):Promise<Resp
 function editor(){
  main.innerHTML=`<div class="hero"><div><span class="tag">LLM cost optimizer / 01</span><h1>Find the waste in your LLM bill.</h1><p>Compare models, caching and batch pricing across six providers. Get a shareable savings estimate without signing in.</p></div><div aria-hidden="true" class="art">${[135,121,99,90,63,49,38].map(h=>'<i style="height:'+h+'px"></i>').join('')}</div></div>
  <section class="dark"><label for="description">✦ &nbsp; Describe your workload <b> • Optional AI setup</b></label><div class="row"><textarea maxlength="1200" id="description" placeholder="We run 40k support chats a month and tag 200k tickets overnight…"></textarea><button id="extract" class="primary">Fill fields ↓</button></div><output></output>Text goes to OpenAI. Omit secrets. Review estimates before calculating.</section>
- <form><h2>Your workloads</h2><p class="muted">Edit the sample below. Drafts stay on this device.</p><button type="button" id="reset">Reset to sample</button><div id="lines"></div><div class="row"><button type="button" id="add">＋ Add workload</button><button class="primary right">Calculate savings →</button></div><p class="muted">Calculating creates a public link with your models, volumes and estimates.</p><output></output></form>`
+ <form><div class="row"><h2>Your workloads</h2><button type="button" id="reset" class="right">Reset to sample</button></div><p class="muted">Edit the sample below. Drafts stay on this device.</p><div id="lines"></div><div class="row"><button type="button" id="add">＋ Add workload</button><button class="primary right">Calculate savings →</button></div><p class="muted">Calculating creates a public link with your models, volumes and estimates.</p><output></output></form>`
  const form=main.querySelector('form')!
  function draw(){
   persist()
   document.querySelector('#lines')!.innerHTML=lines.map((w,i)=>{
    function field(key:keyof Line|'provider',title:string,values?:string[]|null,max?:number){
     const value=key==='provider'?getProvider(w):w[key]
-    return `<label>${title} ${w.inferred?.includes(key)?'<em>inferred</em>':''}${values?`<select data-key="${key}">${values.map(v=>`<option ${value===v?'selected':''}>${v}</option>`).join('')}</select>`:`<input data-key="${key}" required type="number" min="${max===100?0:1}" max="${max}" value="${Number(value)}">`}</label>`
+    return `<label>${title} ${w.inferred?.includes(key)?'<em>inferred</em>':''}${values?`<select data-key="${key}">${values.map(v=>`<option ${value===v?'selected':''}>${v}</option>`).join('')}</select>`:`<input data-key="${key}" required type="number" inputmode="numeric" min="${max===100?0:1}" max="${max}" value="${Number(value)}">`}</label>`
    }
-   return `<article><div class="row"><strong>Workload ${String(i+1).padStart(2,'0')}</strong>${lines.length>1?'<button type="button" class="right">Remove</button>':''}</div><div class="grid">${field('provider','Provider',[...new Set(models.map(m=>m.provider))])}${field('model','Model',models.filter(m=>m.provider===getProvider(w)).map(m=>m.name))}${field('task','Task',tasks)}${field('quality','Quality',quality)}${field('requests','Monthly requests',null,1e9)}${field('input','Input tokens / request',null,64000)}${field('output','Output tokens / request',null,8192)}${field('prefix','Repeated prefix (%)',null,100)}${field('delay','Can wait 24 hours (%)',null,100)}</div></article>`
+   return `<article><div class="row"><strong>Workload ${String(i+1).padStart(2,'0')}</strong>${lines.length>1?'<button type="button" class="right">Remove</button>':''}</div><div class="grid fields">${field('provider','Provider',[...new Set(models.map(m=>m.provider))])}${field('model','Model',models.filter(m=>m.provider===getProvider(w)).map(m=>m.name))}${field('task','Task',tasks)}${field('quality','Quality',quality)}${field('requests','Monthly requests',null,1e9)}${field('input','Input tokens / request',null,64000)}${field('output','Output tokens / request',null,8192)}${field('prefix','Repeated prefix (%)',null,100)}${field('delay','Can wait 24 hours (%)',null,100)}</div></article>`
   }).join('')
   form.querySelectorAll('article').forEach((el,i)=>{
    const w=lines[i]
    el.oninput=({target:t})=>{
     if(!(t instanceof HTMLSelectElement||t instanceof HTMLInputElement))return
     const k=t.dataset.key as keyof Line|'provider'
-    if(k==='provider'){w.model=models.find(m=>m.provider===t.value)!.name;draw();return}
+    if(k==='provider'){
+      w.model=models.find(m=>m.provider===t.value)!.name
+      w.inferred=w.inferred?.filter(v=>v!=='model')
+      draw()
+      form.querySelectorAll<HTMLSelectElement>('[data-key=provider]')[i].focus()
+      return
+    }
     if(k==='task'||k==='model'||k==='quality') w[k]=t.value
     else w[k]=Number(t.value)
     w.inferred=w.inferred?.filter(v=>v!==k)
@@ -63,7 +69,7 @@ function editor(){
   main.querySelectorAll('output').forEach(o=>o.textContent='')
   draw()
  }
- document.querySelector<HTMLButtonElement>('#add')!.onclick=()=>{lines.push({...example});draw()}
+ document.querySelector<HTMLButtonElement>('#add')!.onclick=()=>{lines.push({...example});draw();form.querySelectorAll<HTMLSelectElement>('[data-key=provider]')[lines.length-1].focus()}
  document.querySelector<HTMLButtonElement>('#extract')!.onclick=async()=>{
   const status=main.querySelector('output')!
   const button=document.querySelector<HTMLButtonElement>('#extract')!
@@ -96,6 +102,9 @@ function results(data:Report|null){
  }).join('')}<p class="muted">Switch or route → batch delayed calls → cache remaining calls → assumed 20% commitment. <a href="#method">See assumptions</a></p></article>
  ${lines.map(w=>`<article><span class="tag">${w.task} • ${w.requests.toLocaleString()} requests • ${w.input} in / ${w.output} out</span><h2>${w.model} → ${w.choice}</h2><p>${money(w.current)} → ${money(w.after)} / month • Save ${money(w.current-w.after)}</p><p>${w.reason}</p><h3>Top options before commitment</h3><div class="stats">${w.options.map(o=>`<div><strong>${o.name}</strong><br>${money(o.total)} / mo • Tier ${o.tier}<br><span class="muted">${['','Simple tasks only','Validate edge cases','Frontier capability'][o.tier]}</span></div>`).join('')}</div></article>`).join('')}
  <section id="save"><h2>${s<50?'Little room to save. Get price drop alerts.':s>1000?'Email your report':'Email this report'}</h2><form><div class="grid"><label>Email<input name="email" type="email" maxlength="254" required></label><label>Company (optional)<input name="company" maxlength="100"></label><label>Role (optional)<input name="role" maxlength="80"></label><label>Monthly spend (optional)<select name="band"><option value="">Choose range</option><option>Under $1k</option><option>$1k–10k</option><option>Over $10k</option></select></label></div><p>Contact details stay private.</p>${s>1000?'<label><input type="checkbox" name="callRequested" style="width:auto;min-height:0"> Contact me about a Meterline call</label><br>':''}<button class="primary">${s<50?'Send report and notify me':'Send report'}</button><output></output></form></section>`
+ const heading=main.querySelector('h1')!
+ heading.tabIndex=-1
+ heading.focus({preventScroll:true})
  scrollTo(0,0)
  document.querySelector<HTMLButtonElement>('#copy')!.onclick=async e=>{const b=e.currentTarget as HTMLButtonElement;try{await navigator.clipboard.writeText(location.href);b.textContent='Copied!'}catch{prompt('Copy this link',location.href)}}
  main.querySelector('form')!.onsubmit=async e=>{
