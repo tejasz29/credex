@@ -27,3 +27,11 @@ test('submissions reject missing, oversized and fractional lines',()=>{
  assert(workload.safeParse(Array(10).fill(w)).success)
  for(const invalid of [[],Array(11).fill(w),[{...w,requests:0.5}],[{...w,input:64001}],[{...w,output:8193}]])assert(!workload.safeParse(invalid).success)
 })
+
+test('documented intake instructions and JSON schema match the outgoing request',async()=>{
+ const {requestBody}=await import('./intake.ts')
+ const request=JSON.parse(requestBody('We tag 200k tickets per month.'))
+ const doc=readFileSync('PROMPTS.md','utf8')
+ assert.equal(doc.split('~~~text\n')[1].split('~~~')[0],request.instructions)
+ assert.deepEqual(JSON.parse(doc.split('~~~json')[1].split('~~~')[0]),request.text.format.schema)
+})

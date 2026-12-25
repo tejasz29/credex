@@ -15,3 +15,5 @@ Additional engine.test.mjs cases cover Groq's ordinary write plus nine hits, who
 The browser suite also checks the call link and three alternatives for a large workload, price alerts without call solicitation for minimal traffic, and horizontal overflow at 320, 390, 768 and 1280 CSS pixels for minimal and maximum-volume workloads.
 
 The browser suite delays a simulated intake response during a manual edit and verifies the newer request count survives. It also checks that successful intake marks inferred fields, removes individual markers when edited and waits for submission.
+
+The catalog suite also verifies that PROMPTS.md reproduces the exact current instructions and structured schema serialized by the intake adapter.
