@@ -101,4 +101,7 @@ const errorHandler:express.ErrorRequestHandler=(err,_req,res,next)=>{
  res.sendStatus(err.status===413?413:err instanceof z.ZodError||err.status===400?400:503)
 }
 app.use(errorHandler)
-app.listen(port,()=>console.log(base))
+const server=app.listen(port,'0.0.0.0',()=>{
+ const address=server.address()
+ console.log(address && typeof address==='object'?address.port:port)
+})
