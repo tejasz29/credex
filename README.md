@@ -1,16 +1,38 @@
 # Prefix
 Prefix helps engineers and founders estimate how much of their monthly LLM bill they could avoid. Compare multiple workloads, inspect assumptions and share a cost report without signing in.
 
-[Watch the local demo](screens/demo.webm) · [Live calculator](https://prefix-production-62f8c549.up.railway.app)
+[Watch the 17-second demo](screens/demo.webm) · [Live calculator](https://prefix-production-62f8c549.up.railway.app)
 
-![Editor](screens/editor.png)
+## Product walkthrough
+
+The demo uses a synthetic support workload. Change volume to 75,000 monthly requests, select “Must stay frontier” and calculate. Compare the cost before commitment with the total after the illustrative 20% discount. The screenshots below show the default sample in this branch.
+
+![Workload form with manual entry and optional AI intake](screens/editor.png)
 ![Savings report](screens/report.png)
-![Mobile report](screens/mobile.png)
+<img src="screens/mobile.png" width="340" alt="Mobile report with model comparisons and optional email delivery">
 
 ## Quick start
-Use Node 24. Run `npm ci`, then `npm run build` and `npm start` and open http://localhost:3000. Manual estimates work without credentials. For checks run `npm run lint && npm run typecheck && npm test`.
+Use Node 24 and npm. From the repository root, run
 
-Deploy main as a Railway Node service with npm start. Attach PostgreSQL via DATABASE_URL, set PUBLIC_URL to the HTTPS origin, and configure OPENAI_API_KEY, RESEND_KEY and FROM_EMAIL (verified sender) as server secrets. BOOK_URL optionally points to a scheduling page. TRUST_PROXY=1 is only for a single trusted proxy. Local SQLite uses DB_FILE or prefix.db. Keep database files outside public/. Never commit secrets.
+~~~sh
+npm ci
+npm start
+~~~
+
+Open http://localhost:3000. The start script builds the browser client. Manual estimates work without credentials. To reproduce the checks, run
+
+~~~sh
+npm run lint
+npm run typecheck
+npm run build
+npm test
+npx playwright install chromium --only-shell
+node smoke.mjs
+~~~
+
+See [test coverage](TESTS.md), [pricing](PRICING_SOURCES.md), [model ratings](MODEL_TIERS.md) and [mobile audit results](LIGHTHOUSE.md).
+
+Deploy the reviewed revision using the included Dockerfile. Use the mounted Railway volume for one replica or PostgreSQL via DATABASE_URL for shared storage. For other hosts, set PUBLIC_URL to the HTTPS origin. Configure OPENAI_API_KEY, RESEND_KEY and FROM_EMAIL (verified sender) as server secrets. BOOK_URL optionally points to a scheduling page. TRUST_PROXY=1 is only for a single trusted proxy. Local SQLite uses DB_FILE or prefix.db. Keep database files outside public/. Never commit secrets.
 
 ## Decisions
 1. Keep inference in intake so identical numbers give identical recommendations.
