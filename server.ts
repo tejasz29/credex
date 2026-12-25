@@ -84,17 +84,21 @@ app.post('/intake',async(req,res)=>{
 })
 app.post('/lead',async(req,res)=>{
  if(!await allow('lead:'+req.ip,5))return res.sendStatus(429)
- const lead=z.strictObject({id:z.uuid(),email:z.email().max(254),company:z.string().max(100),role:z.string().max(80),band:z.string().max(40),alerts:z.boolean()}).parse(req.body)
- if(!await report(lead.id))return res.sendStatus(404)
+ const lead=z.strictObject({id:z.uuid(),email:z.email().max(254),company:z.string().max(100),role:z.string().max(80),band:z.string().max(40),alerts:z.boolean(),callRequested:z.boolean().default(false)}).parse(req.body)
+ const snapshot=await report(lead.id)
+ if(!snapshot)return res.sendStatus(404)
+ if(lead.callRequested && snapshot.current-snapshot.after<=1000)return res.sendStatus(400)
  await save('lead:'+randomUUID(),lead)
- if(!env.RESEND_KEY||!env.FROM_EMAIL)return res.status(202).json({sent:false})
- const response=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+env.RESEND_KEY,'Content-Type':'application/json'},
+ if(!env.RESEND_KEY||!env.FROM_EMAIL||!domain)return res.status(202).json({sent:false})
+ try{
+ const response=await fetch('https://api.resend.com/emails',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+env.RESEND_KEY,'Content-Type':'application/json'},
  body:JSON.stringify({from:env.FROM_EMAIL,to:[lead.email],subject:'Your Prefix report',text:'Your public cost report: '+base+'/r/'+lead.id})})
  res.json({sent:response.ok})
+ }catch{res.status(202).json({sent:false})}
 })
 const errorHandler:express.ErrorRequestHandler=(err,_req,res,next)=>{
  if(res.headersSent)return next(err)
- res.sendStatus(err instanceof z.ZodError||err.status===400?400:503)
+ res.sendStatus(err.status===413?413:err instanceof z.ZodError||err.status===400?400:503)
 }
 app.use(errorHandler)
 app.listen(port,()=>console.log(base))

@@ -22,7 +22,7 @@ try{
 function persist(){try{localStorage.setItem('workloads',JSON.stringify(lines))}catch{console.warn('Storage unavailable')}}
 async function post<K extends keyof Responses>(path:K,data:unknown):Promise<Responses[K]>{
  const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
- if(!r.ok)throw Error()
+ if(!r.ok)throw Error(String(r.status))
  return r.json()
 }
 function editor(){
@@ -66,9 +66,15 @@ function editor(){
  document.querySelector<HTMLButtonElement>('#add')!.onclick=()=>{lines.push({...example});draw()}
  document.querySelector<HTMLButtonElement>('#extract')!.onclick=async()=>{
   const status=main.querySelector('output')!
-  status.textContent='Reading workload…'
+  const button=document.querySelector<HTMLButtonElement>('#extract')!
+ button.disabled=true
+ status.textContent='Reading workload…'
   try{lines=(await post('intake',{description:document.querySelector('textarea')!.value})).lines;draw();status.textContent='Review inferred fields below.'}
-  catch{status.textContent='AI unavailable or input invalid. Enter your workload manually below.'}
+  catch(error){
+   status.textContent=error instanceof Error && error.message==='429'
+    ? 'Daily AI limit reached. Enter your workload manually below.'
+    : 'AI unavailable or input invalid. Enter your workload manually below.'
+  }finally{button.disabled=false}
  }
  form.onsubmit=async e=>{
   e.preventDefault()
@@ -89,14 +95,18 @@ function results(data:Report|null){
  return `<div class="bar"><span>${k}</span><progress aria-label="${k}" max="${s||1}" value="${Math.max(0,n)}"></progress><b>${money(n)}</b></div>`
  }).join('')}<p class="muted">Switch or route → batch delayed calls → cache remaining calls → assumed 20% commitment. <a href="#method">See assumptions</a></p></article>
  ${lines.map(w=>`<article><span class="tag">${w.task} • ${w.requests.toLocaleString()} requests • ${w.input} in / ${w.output} out</span><h2>${w.model} → ${w.choice}</h2><p>${money(w.current)} → ${money(w.after)} / month • Save ${money(w.current-w.after)}</p><p>${w.reason}</p><h3>Top options before commitment</h3><div class="stats">${w.options.map(o=>`<div><strong>${o.name}</strong><br>${money(o.total)} / mo • Tier ${o.tier}<br><span class="muted">${['','Simple tasks only','Validate edge cases','Frontier capability'][o.tier]}</span></div>`).join('')}</div></article>`).join('')}
- <section id="save"><h2>${s<50?'Little room to save. Get price drop alerts.':s>1000?'Email report and request a call':'Email this report'}</h2><form><div class="grid"><label>Email<input name="email" type="email" maxlength="254" required></label><label>Company (optional)<input name="company" maxlength="100"></label><label>Role (optional)<input name="role" maxlength="80"></label><label>Monthly spend (optional)<select name="band"><option value="">Choose range</option><option>Under $1k</option><option>$1k–10k</option><option>Over $10k</option></select></label></div><p>Contact details stay private.</p><button class="primary">${s<50?'Send report and notify me':'Send report'}</button><output></output></form></section>`
+ <section id="save"><h2>${s<50?'Little room to save. Get price drop alerts.':s>1000?'Email your report':'Email this report'}</h2><form><div class="grid"><label>Email<input name="email" type="email" maxlength="254" required></label><label>Company (optional)<input name="company" maxlength="100"></label><label>Role (optional)<input name="role" maxlength="80"></label><label>Monthly spend (optional)<select name="band"><option value="">Choose range</option><option>Under $1k</option><option>$1k–10k</option><option>Over $10k</option></select></label></div><p>Contact details stay private.</p>${s>1000?'<label><input type="checkbox" name="callRequested" style="width:auto;min-height:0"> Contact me about a Meterline call</label><br>':''}<button class="primary">${s<50?'Send report and notify me':'Send report'}</button><output></output></form></section>`
  scrollTo(0,0)
  document.querySelector<HTMLButtonElement>('#copy')!.onclick=async e=>{const b=e.currentTarget as HTMLButtonElement;try{await navigator.clipboard.writeText(location.href);b.textContent='Copied!'}catch{prompt('Copy this link',location.href)}}
  main.querySelector('form')!.onsubmit=async e=>{
   e.preventDefault()
   const status=main.querySelector('output')!
-  try{const r=await post('lead',{...Object.fromEntries(new FormData(e.currentTarget as HTMLFormElement)),id:data.id,alerts:s<50});status.textContent=r.sent?'Email queued.':'Saved. Email unavailable, copy your link above.'}
-  catch{status.textContent='Email unavailable. Copy your link above.'}
+  const button=main.querySelector<HTMLButtonElement>('form button')!
+  button.disabled=true
+  status.textContent='Saving…'
+  try{const r=await post('lead',{...Object.fromEntries(new FormData(e.currentTarget as HTMLFormElement)),id:data.id,alerts:s<50,callRequested:new FormData(e.currentTarget as HTMLFormElement).has('callRequested')});status.textContent=r.sent?'Email queued.':'Saved. Email unavailable, copy your link above.'}
+  catch(error){status.textContent=error instanceof Error && error.message==='429'?'Daily submission limit reached. Copy your link above.':'Could not save. Copy your link above.'}
+  finally{button.disabled=false}
  }
 }
 window.onpopstate=()=>location.reload()
