@@ -89,22 +89,36 @@ function editor(){
   catch{form.querySelector('output')!.textContent='Could not create report. Check inputs or retry later.'}
  }
 }
+function tradeoff(w:Result,option:Result['options'][number]){
+ const from=models.find(m=>m.name===w.model)
+ const to=models.find(m=>m.name===option.name)
+ const migration=option.name===w.model?'Keep your integration.':from?.provider===to?.provider?'Same provider. Retest prompts.':'New provider. Check data policies.'
+ const cost=option.batch>0?'Requires delayed requests.':option.cache>0?'Depends on prefix reuse.':option.tier===1?'Limit to simple cases.':option.tier===3?'Meets the frontier filter.':'Check edge cases before rollout.'
+ return migration+' '+cost
+}
 function results(data:Report|null){
  if(!data){main.textContent='Report unavailable.';return}
  const {current,after,lines}=data,s=current-after
- main.innerHTML=`<div class="hero"><div><span class="tag">Public cost report / 02</span><h1>${money(s)} saved monthly</h1></div><button id="copy">Copy public link ↗</button><a href="/">New estimate</a></div>
- <p>Before commitment: ${money(after+lines.reduce((sum,w)=>sum+w.levers.Commit,0))} / month. Headline estimates include the illustrative 20% discount on qualifying lines.</p>
- <section class="stats dark">${['Today / month','Optimized / month','Annual savings'].map((v,i)=>`<div>${v}<b>${money([current,after,s*12][i])}</b></div>`).join('')}</section>
- ${s>1000?`<section class="dark"><h2>Review your savings with Meterline</h2><a class="button" style="display:inline-block" href="${booking||'#save'}">Request a call ↗</a></section>`:''}
+ const commitment=lines.reduce((sum,w)=>sum+w.levers.Commit,0)
+ const independent=Math.max(0,s-commitment)
+ const efficient=independent<0.005
+ const low=s<50 || efficient
+ const pct=current?Math.round(s/current*100):0
+ main.innerHTML=`<div class="hero report-heading"><div><span class="tag">Public cost report · ${lines.length} workload${lines.length===1?'':'s'}</span><h1>${s<.005?'No projected savings':money(s)+' / month'}</h1><p>${s<.005?'Review your quality settings and alternatives below.':'Estimated savings including a Meterline commitment.'}</p></div><div class="row"><a href="/">Calculator</a><button id="copy">Copy public link ↗</button></div></div>
+ <section class="dark summary"><div class="stats">${['Today / month','Optimized / month','Annual savings'].map((v,i)=>`<div>${v}<b>${money([current,after,s*12][i])}</b></div>`).join('')}</div>
+ <div class="meter" aria-hidden="true"><i style="width:${pct}%"></i></div>
+ <div class="row"><strong>${pct}% projected reduction</strong><span class="right">${money(after+commitment)} / month without a commitment</span></div></section>
+ <p class="notice">${efficient?'Your setup is already efficient within these assumptions. No operational savings identified.':money(independent)+' / month comes from workload changes.'} ${commitment>0?money(commitment)+' / month depends on an assumed 20% commitment discount.':''}</p>
+ ${s>1000?`<section class="dark row"><h2>Review your savings with Meterline</h2><a class="button right" href="${booking||'#save'}">Request a call ↗</a></section>`:''}
  <article><h2>Where savings come from</h2>${Object.keys(lines[0].levers).map(k=>{
  const n=lines.reduce((a,w)=>a+w.levers[k as keyof Result["levers"]],0)
- return `<div class="bar"><span>${k}</span><progress aria-label="${k}" max="${s||1}" value="${Math.max(0,n)}"></progress><b>${money(n)}</b></div>`
+ return `<div class="bar"><span>${k}${n<0?' cost':''}</span><progress aria-label="${k}" max="${Math.max(s,Math.abs(n),0.000001)}" value="${Math.abs(n)}"></progress><b>${money(n)}</b></div>`
  }).join('')}<p class="muted">Switch or route → batch delayed calls → cache remaining calls → assumed 20% commitment. <a href="#method">See assumptions</a></p></article>
- ${lines.map(w=>`<article><span class="tag">${w.task} • ${w.requests.toLocaleString()} requests • ${w.input} in / ${w.output} out</span><h2>${w.model} → ${w.choice}</h2><p>${money(w.current)} → ${money(w.after)} / month • Save ${money(w.current-w.after)}</p><p>${w.reason}</p><h3>Top options before commitment</h3><div class="stats">${w.options.map(o=>`<div><strong>${o.name}</strong><br>${money(o.total)} / mo • Tier ${o.tier}<br><span class="muted">${['','Simple tasks only','Validate edge cases','Frontier capability'][o.tier]}</span></div>`).join('')}</div></article>`).join('')}
- <section id="save"><h2>${s<50?'Little room to save. Get price drop alerts.':s>1000?'Email your report':'Email this report'}</h2><form><div class="grid"><label>Email<input name="email" type="email" maxlength="254" required></label><label>Company (optional)<input name="company" maxlength="100"></label><label>Role (optional)<input name="role" maxlength="80"></label><label>Monthly spend (optional)<select name="band"><option value="">Choose range</option><option>Under $1k</option><option>$1k–10k</option><option>Over $10k</option></select></label></div><p>Contact details stay private.</p>${s>1000?'<label><input type="checkbox" name="callRequested" style="width:auto;min-height:0"> Contact me about a Meterline call</label><br>':''}<button class="primary">${s<50?'Send report and notify me':'Send report'}</button><output></output></form></section>`
+ ${lines.map(w=>`<article><span class="tag">${w.task} • ${w.requests.toLocaleString()} requests • ${w.input} in / ${w.output} out</span><h2>${w.model} → ${w.choice}</h2><p>${money(w.current)} → ${money(w.after)} / month • Save ${money(w.current-w.after)}</p><p>${w.reason}</p><h3>Top options before commitment</h3><div class="stats options">${w.options.map(o=>`<div><strong>${o.name}</strong><br>${money(o.total)} / mo • Tier ${o.tier}<br><span class="muted">${tradeoff(w,o)}</span></div>`).join('')}</div></article>`).join('')}
+ <section id="save"><h2>${low?'Little room to save. Get price drop alerts.':s>1000?'Email your report':'Email this report'}</h2><form><div class="grid"><label>Email<input name="email" type="email" maxlength="254" required></label><label>Company (optional)<input name="company" maxlength="100"></label><label>Role (optional)<input name="role" maxlength="80"></label><label>Monthly spend (optional)<select name="band"><option value="">Choose range</option><option>Under $1k</option><option>$1k–10k</option><option>Over $10k</option></select></label></div><p>Contact details stay private.</p>${s>1000?'<label><input type="checkbox" name="callRequested" style="width:auto;min-height:0"> Contact me about a Meterline call</label><br>':''}<button class="primary">${low?'Send report and notify me':'Send report'}</button><output></output></form></section>`
  const heading=main.querySelector('h1')!
  heading.tabIndex=-1
- heading.focus({preventScroll:true})
+ if(document.activeElement===document.body && document.title==='Prefix') heading.focus({preventScroll:true})
  scrollTo(0,0)
  document.querySelector<HTMLButtonElement>('#copy')!.onclick=async e=>{const b=e.currentTarget as HTMLButtonElement;try{await navigator.clipboard.writeText(location.href);b.textContent='Copied!'}catch{prompt('Copy this link',location.href)}}
  main.querySelector('form')!.onsubmit=async e=>{
@@ -113,7 +127,7 @@ function results(data:Report|null){
   const button=main.querySelector<HTMLButtonElement>('form button')!
   button.disabled=true
   status.textContent='Saving…'
-  try{const r=await post('lead',{...Object.fromEntries(new FormData(e.currentTarget as HTMLFormElement)),id:data.id,alerts:s<50,callRequested:new FormData(e.currentTarget as HTMLFormElement).has('callRequested')});status.textContent=r.sent?'Email queued.':'Saved. Email unavailable, copy your link above.'}
+  try{const r=await post('lead',{...Object.fromEntries(new FormData(e.currentTarget as HTMLFormElement)),id:data.id,alerts:low,callRequested:new FormData(e.currentTarget as HTMLFormElement).has('callRequested')});status.textContent=r.sent?'Email queued.':'Saved. Email unavailable, copy your link above.'}
   catch(error){status.textContent=error instanceof Error && error.message==='429'?'Daily submission limit reached. Copy your link above.':'Could not save. Copy your link above.'}
   finally{button.disabled=false}
  }

@@ -33,3 +33,34 @@ button:disabled{opacity:.65;cursor:wait}
  .row:has(#reset){gap:0;justify-content:space-between}
  #reset{padding:8px 0}
 }
+
+/* Cost report */
+main,article,.hero>div,.stats>div,.bar b{min-width:0;overflow-wrap:anywhere}
+.report-heading h1,.summary,.bar b,.options{font-variant-numeric:tabular-nums}
+.summary{padding:32px}
+.summary .stats>div{color:#dbede4}
+.summary .stats b{color:white}
+.summary .stats>div:last-child b{color:#c8fa85}
+.meter{height:10px;border-radius:20px;overflow:hidden;background:#467165;margin:22px 0 14px}
+.meter i{display:block;height:100%;background:#c8fa85}
+.notice{padding:14px 18px;border-left:4px solid #518433;background:#e9f2df}
+.options>div{border:1px solid #d9e3db;border-radius:12px;padding:16px}
+.options>div:first-child{background:#f2f9e9;border-color:#b9d89f}
+.options .muted{display:block;margin-top:8px}
+.bar b{width:clamp(100px,24%,240px)}
+.bar progress{width:0;flex:1}
+@media(max-width:800px){
+ .summary{padding:20px}
+ .summary .stats{gap:12px}
+ .summary .stats>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .summary .stats b{max-width:60%;text-align:right}
+ .summary .row{font-size:14px;gap:4px}
+ .summary .right{margin-left:0}
+ .report-heading .row{width:100%;justify-content:space-between}
+ .options{gap:10px}
+}
+.report-heading h1[tabindex="-1"]:focus{outline:none}
+.bar progress{appearance:none;border:none;height:10px;border-radius:8px;background:#e5ece7;overflow:hidden}
+.bar progress::-webkit-progress-bar{background:#e5ece7}
+.bar progress::-webkit-progress-value{background:#277455;border-radius:8px}
+.bar progress::-moz-progress-bar{background:#277455;border-radius:8px}
