@@ -6,3 +6,5 @@ Run npm test on Node 24 after npm ci.
 - Run npx playwright install chromium then node smoke.mjs for the additional integration check. It starts an isolated in-memory server, verifies fallback, add/remove and reload, checks the public report and PNG, checks mobile width and verifies private email separation. It refreshes screenshots.
 
 Additional engine.test.mjs cases cover Groq's ordinary write plus nine hits, whole-request Mistral batch rounding, the 4,096-token cache boundary, below-frontier savings suppression and independent cold writes for routed requests. Run npm run build before the standalone browser check.
+
+- catalog.test.mjs verifies task evidence against the runtime catalog, compares documented list, batch and cache prices with each model, and checks line count and token limits. Run npm test.
