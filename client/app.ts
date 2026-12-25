@@ -30,7 +30,10 @@ function editor(){
  <section class="dark"><label for="description">✦ &nbsp; Describe your workload <b> • Optional AI setup</b></label><div class="row"><textarea maxlength="1200" id="description" placeholder="We run 40k support chats a month and tag 200k tickets overnight…"></textarea><button id="extract" class="primary">Fill fields ↓</button></div><output></output>Text goes to OpenAI. Omit secrets. Review estimates before calculating.</section>
  <form><div class="row"><h2>Your workloads</h2><button type="button" id="reset" class="right">Reset to sample</button></div><p class="muted">Edit the sample below. Drafts stay on this device.</p><div id="lines"></div><div class="row"><button type="button" id="add">＋ Add workload</button><button class="primary right">Calculate savings →</button></div><p class="muted">Calculating creates a public link with your models, volumes and estimates.</p><output></output></form>`
  const form=main.querySelector('form')!
+ let revision=0
+ main.oninput=()=>{revision++}
  function draw(){
+  revision++
   persist()
   document.querySelector('#lines')!.innerHTML=lines.map((w,i)=>{
    function field(key:keyof Line|'provider',title:string,values?:string[]|null,max?:number){
@@ -75,7 +78,17 @@ function editor(){
   const button=document.querySelector<HTMLButtonElement>('#extract')!
  button.disabled=true
  status.textContent='Reading workload…'
-  try{lines=(await post('intake',{description:document.querySelector('textarea')!.value})).lines;draw();status.textContent='Review inferred fields below.'}
+  const startedAt=revision
+  try{
+   const response=await post('intake',{description:document.querySelector('textarea')!.value})
+   if(startedAt!==revision || !button.isConnected){
+    status.textContent='Your edits were kept. Fill fields again to replace them.'
+    return
+   }
+   lines=response.lines
+   draw()
+   status.textContent='Review inferred fields below.'
+  }
   catch(error){
    status.textContent=error instanceof Error && error.message==='429'
     ? 'Daily AI limit reached. Enter your workload manually below.'
@@ -84,6 +97,7 @@ function editor(){
  }
  form.onsubmit=async e=>{
   e.preventDefault()
+  revision++
   try{const data=await post('reports',lines.map(w=>{const copy={...w};delete copy.inferred;return copy}))
   history.pushState({},'','/r/'+data.id);results(data)}
   catch{form.querySelector('output')!.textContent='Could not create report. Check inputs or retry later.'}

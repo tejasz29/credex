@@ -13,3 +13,5 @@ Additional engine.test.mjs cases cover Groq's ordinary write plus nine hits, who
 - snapshot.test.mjs exercises the migration on temporary tables, verifies copied values and tests overwrite refusal. Both suites run with npm test and require permission to bind local ports for integration testing.
 
 The browser suite also checks the call link and three alternatives for a large workload, price alerts without call solicitation for minimal traffic, and horizontal overflow at 320, 390, 768 and 1280 CSS pixels for minimal and maximum-volume workloads.
+
+The browser suite delays a simulated intake response during a manual edit and verifies the newer request count survives. It also checks that successful intake marks inferred fields, removes individual markers when edited and waits for submission.
