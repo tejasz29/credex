@@ -64,3 +64,6 @@ main,article,.hero>div,.stats>div,.bar b{min-width:0;overflow-wrap:anywhere}
 .bar progress::-webkit-progress-bar{background:#e5ece7}
 .bar progress::-webkit-progress-value{background:#277455;border-radius:8px}
 .bar progress::-moz-progress-bar{background:#277455;border-radius:8px}
+
+/* Keep the methodology footer below the fold while report data arrives. */
+main:empty{min-height:100vh}
