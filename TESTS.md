@@ -8,3 +8,6 @@ Run npm test on Node 24 after npm ci.
 Additional engine.test.mjs cases cover Groq's ordinary write plus nine hits, whole-request Mistral batch rounding, the 4,096-token cache boundary, below-frontier savings suppression and independent cold writes for routed requests. Run npm run build before the standalone browser check.
 
 - catalog.test.mjs verifies task evidence against the runtime catalog, compares documented list, batch and cache prices with each model, and checks line count and token limits. Run npm test.
+
+- providers.test.mjs uses fixtures/providers.mjs in child processes with dummy credentials and a temporary SQLite volume. It checks the strict response envelope, maximum request size, provider failure, per-IP and global concurrency limits, persistent reservations after restart, report privacy, call opt-in validation and email acknowledgement. No provider receives traffic.
+- snapshot.test.mjs exercises the migration on temporary tables, verifies copied values and tests overwrite refusal. Both suites run with npm test and require permission to bind local ports for integration testing.
