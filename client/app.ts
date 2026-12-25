@@ -13,7 +13,11 @@ const money=(n:number)=>n.toLocaleString('en-US',{style:'currency',currency:'USD
 let lines:Draft[]=[{...example}]
 try{
  const stored:Draft[]=JSON.parse(localStorage.getItem('workloads')||'null')
- if(Array.isArray(stored)&&stored.length&&stored.length<=10&&stored.every(w=>models.some(m=>m.name===w.model))) lines=stored
+ const validDraft=(w:Draft)=>models.some(m=>m.name===w.model)
+   && tasks.includes(w.task) && quality.includes(w.quality)
+   && [w.requests,w.input,w.output,w.prefix,w.delay].every(Number.isSafeInteger)
+   && (w.inferred===undefined || Array.isArray(w.inferred))
+ if(Array.isArray(stored)&&stored.length&&stored.length<=10&&stored.every(validDraft)) lines=stored
 }catch{console.warn('Saved draft unavailable')}
 function persist(){try{localStorage.setItem('workloads',JSON.stringify(lines))}catch{console.warn('Storage unavailable')}}
 async function post<K extends keyof Responses>(path:K,data:unknown):Promise<Responses[K]>{
@@ -24,7 +28,7 @@ async function post<K extends keyof Responses>(path:K,data:unknown):Promise<Resp
 function editor(){
  main.innerHTML=`<div class="hero"><div><span class="tag">LLM cost optimizer / 01</span><h1>Find the waste in your LLM bill.</h1><p>Compare models, caching and batch pricing across six providers. Get a shareable savings estimate without signing in.</p></div><div aria-hidden="true" class="art">${[135,121,99,90,63,49,38].map(h=>'<i style="height:'+h+'px"></i>').join('')}</div></div>
  <section class="dark"><label for="description">✦ &nbsp; Describe your workload <b> • Optional AI setup</b></label><div class="row"><textarea maxlength="1200" id="description" placeholder="We run 40k support chats a month and tag 200k tickets overnight…"></textarea><button id="extract" class="primary">Fill fields ↓</button></div><output></output>Text goes to OpenAI. Omit secrets. Review estimates before calculating.</section>
- <form><h2>Your workloads</h2><p class="muted">Edit the sample below. Changes stay on this device.</p><div id="lines"></div><div class="row"><button type="button" id="add">＋ Add workload</button><button class="primary right">Calculate savings →</button></div><p class="muted">Calculating creates a public link with your models, volumes and estimates.</p><output></output></form>`
+ <form><h2>Your workloads</h2><p class="muted">Edit the sample below. Drafts stay on this device.</p><button type="button" id="reset">Reset to sample</button><div id="lines"></div><div class="row"><button type="button" id="add">＋ Add workload</button><button class="primary right">Calculate savings →</button></div><p class="muted">Calculating creates a public link with your models, volumes and estimates.</p><output></output></form>`
  const form=main.querySelector('form')!
  function draw(){
   persist()
@@ -33,7 +37,7 @@ function editor(){
     const value=key==='provider'?getProvider(w):w[key]
     return `<label>${title} ${w.inferred?.includes(key)?'<em>inferred</em>':''}${values?`<select data-key="${key}">${values.map(v=>`<option ${value===v?'selected':''}>${v}</option>`).join('')}</select>`:`<input data-key="${key}" required type="number" min="${max===100?0:1}" max="${max}" value="${Number(value)}">`}</label>`
    }
-   return `<article><div class="row"><strong>Workload 0${i+1}</strong>${lines.length>1?'<button type="button" class="right">Remove</button>':''}</div><div class="grid">${field('provider','Provider',[...new Set(models.map(m=>m.provider))])}${field('model','Model',models.filter(m=>m.provider===getProvider(w)).map(m=>m.name))}${field('task','Task',tasks)}${field('quality','Quality',quality)}${field('requests','Monthly requests',null,1e9)}${field('input','Input tokens / request',null,64000)}${field('output','Output tokens / request',null,8192)}${field('prefix','Repeated prefix (%)',null,100)}${field('delay','Can wait 24 hours (%)',null,100)}</div></article>`
+   return `<article><div class="row"><strong>Workload ${String(i+1).padStart(2,'0')}</strong>${lines.length>1?'<button type="button" class="right">Remove</button>':''}</div><div class="grid">${field('provider','Provider',[...new Set(models.map(m=>m.provider))])}${field('model','Model',models.filter(m=>m.provider===getProvider(w)).map(m=>m.name))}${field('task','Task',tasks)}${field('quality','Quality',quality)}${field('requests','Monthly requests',null,1e9)}${field('input','Input tokens / request',null,64000)}${field('output','Output tokens / request',null,8192)}${field('prefix','Repeated prefix (%)',null,100)}${field('delay','Can wait 24 hours (%)',null,100)}</div></article>`
   }).join('')
   form.querySelectorAll('article').forEach((el,i)=>{
    const w=lines[i]
@@ -52,6 +56,13 @@ function editor(){
   document.querySelector<HTMLButtonElement>('#add')!.disabled=lines.length>=10
  }
  draw()
+ document.querySelector<HTMLButtonElement>('#reset')!.onclick=()=>{
+  if(!confirm('Replace all saved workloads with the sample?'))return
+  lines=[{...example}]
+  document.querySelector('textarea')!.value=''
+  main.querySelectorAll('output').forEach(o=>o.textContent='')
+  draw()
+ }
  document.querySelector<HTMLButtonElement>('#add')!.onclick=()=>{lines.push({...example});draw()}
  document.querySelector<HTMLButtonElement>('#extract')!.onclick=async()=>{
   const status=main.querySelector('output')!
