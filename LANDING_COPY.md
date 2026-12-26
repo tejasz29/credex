@@ -11,7 +11,7 @@ The editor saves inputs on your device. Calculation saves a public report with v
 ### How accurate is this?
 The estimate uses published token prices and assumptions about reuse and delays. It cannot predict your measured quality or contracted rates.
 ### Can I skip AI?
-Yes. Fill out the workload lines manually. Optional descriptions go to OpenAI when enabled.
+Yes. Fill out the workload lines manually. Optional descriptions go to Groq when enabled.
 ### Can I use this for multiple jobs?
 Yes. Add up to ten workloads with independent requirements.
 ### Is the commitment guaranteed?

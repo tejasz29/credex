@@ -32,6 +32,6 @@ test('documented intake instructions and JSON schema match the outgoing request'
  const {requestBody}=await import('./intake.ts')
  const request=JSON.parse(requestBody('We tag 200k tickets per month.'))
  const doc=readFileSync('PROMPTS.md','utf8')
- assert.equal(doc.split('~~~text\n')[1].split('~~~')[0],request.instructions)
- assert.deepEqual(JSON.parse(doc.split('~~~json')[1].split('~~~')[0]),request.text.format.schema)
+ assert.equal(doc.split('~~~text\n')[1].split('~~~')[0],request.messages[0].content)
+ assert.deepEqual(JSON.parse(doc.split('~~~json')[1].split('~~~')[0]),request.response_format.json_schema.schema)
 })

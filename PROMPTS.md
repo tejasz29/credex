@@ -148,3 +148,9 @@ A review of the original prompt identified an ambiguity in “We run a nightly j
 - “Chat on a GPT-class model with a long system prompt.” Mark the approximate model and missing values. The long prompt alone gives no known prefix percentage.
 
 Run the examples with the dedicated production key. Record observed differences before claiming model accuracy. The automated contract test checks the transmitted prompt and schema only.
+
+## December 26 provider check
+
+The original OpenAI endpoint returned insufficient_quota. The active adapter now sends the instructions as the system message and the description as the user message to Groq's openai/gpt-oss-20b with strict JSON schema and low reasoning effort. It never falls back to another API key.
+
+For “We process 40k support requests per month and tag 200k tickets each month in a nightly job.” the live Groq API returned HTTP 200. Both rows passed validation and the monthly volumes were 40,000 and 200,000. This single check covers volume normalization, not general extraction accuracy.

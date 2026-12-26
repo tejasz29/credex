@@ -28,7 +28,7 @@
 
 ## Day 5 — 2026-12-26
 **Hours worked:** <0.1 so far  
-**Shipped today:** Verified the volume copy against the source, fast-forwarded main and deployed 0ff109a. Confirmed the process opened /data/prefix.db and both previous reports still served their data and PNG previews. Revoked the temporary SSH key. Updated Railway client address handling and passed 27 tests.  
+**Shipped today:** Verified the volume copy against the source, fast-forwarded main and deployed 0ff109a. Confirmed the process opened /data/prefix.db and both previous reports still served their data and PNG previews. Revoked the temporary SSH key. Updated Railway client address handling and passed 27 tests. Switched intake to Groq after an OpenAI quota error and verified two monthly volumes with the live API.  
 **Learned:** After reserving space for the pending report, deployed layout shift fell from 0.343 to zero. Mobile performance reached 98–100 across three report runs.  
-**Stuck on:** Live provider credentials and interview evidence remain outstanding. The rollback copy shares the volume with the live database.  
+**Stuck on:** Email credentials and interview evidence remain outstanding. The rollback copy shares the volume with the live database.  
 **Tomorrow:** Finish the retrospective and interview notes from real evidence, run final checks and verify the submission links.

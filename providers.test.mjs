@@ -21,7 +21,7 @@ async function fixture(t,railway=false){
   await stop()
   child=spawn(process.execPath,['--import','./fixtures/providers.mjs','server.ts'],{
    env:{PORT:'0',TRUST_PROXY:railway?'0':'1',RAILWAY_ENVIRONMENT_ID:railway?'test':'',RAILWAY_VOLUME_MOUNT_PATH:dir,PUBLIC_URL:'https://prefix.example',
-    OPENAI_API_KEY:'dummy',RESEND_KEY:'dummy',FROM_EMAIL:'demo@example.org'},
+    GROQ_API_KEY:'dummy',RESEND_KEY:'dummy',FROM_EMAIL:'demo@example.org'},
    stdio:['ignore','pipe','inherit']})
   const port=await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('server failed')})])
   url='http://127.0.0.1:'+String(port[0]).trim()
@@ -33,12 +33,12 @@ async function fixture(t,railway=false){
 }
 test('request and response envelopes enforce the budget assumptions',()=>{
  const body=JSON.parse(requestBody('support chats'))
- assert.equal(body.store,false)
- assert.equal(body.max_output_tokens,1800)
- assert(body.text.format.strict)
+ assert.equal(body.model,'openai/gpt-oss-20b')
+ assert.equal(body.max_completion_tokens,1800)
+ assert(body.response_format.json_schema.strict)
  assert(dailyAttempts*reserveMicros<=5_000_000)
  assert.throws(()=>requestBody('a'.repeat(16000)))
- assert.throws(()=>parseResponse({status:'incomplete',output:[]}))
+ assert.throws(()=>parseResponse({choices:[{finish_reason:'length',message:{content:'{}'}}]}))
 })
 test('intake validates, recovers from provider errors and limits each IP',async t=>{
  const {ai}=await fixture(t)

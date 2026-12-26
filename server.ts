@@ -78,7 +78,7 @@ app.get('/image/:id',async(req,res)=>{
 })
 app.post('/intake',async(req,res)=>{
  const description=z.string().trim().min(5).max(1200).parse(req.body?.description)
- if(!env.OPENAI_API_KEY || !durable)return res.sendStatus(503)
+ if(!env.GROQ_API_KEY || !durable)return res.sendStatus(503)
  const body=requestBody(description)
  if(!await allow('ai:'+clientAddress(req),8))return res.sendStatus(429)
  // Retain the previous global key so today's earlier attempts still count.
@@ -86,9 +86,9 @@ app.post('/intake',async(req,res)=>{
     !await allow('reserved-usd-micros',5_000_000,reserveMicros))
    return res.status(429).json({code:'budget'})
  try{
-  const response=await fetch('https://api.openai.com/v1/responses',{
+  const response=await fetch('https://api.groq.com/openai/v1/chat/completions',{
    method:'POST',signal:AbortSignal.timeout(12000),redirect:'error',
-   headers:{Authorization:'Bearer '+env.OPENAI_API_KEY,'Content-Type':'application/json'},body})
+   headers:{Authorization:'Bearer '+env.GROQ_API_KEY,'Content-Type':'application/json'},body})
   if(!response.ok)return res.sendStatus(502)
   res.json(parseResponse(await response.json()))
  }catch{res.sendStatus(502)}
