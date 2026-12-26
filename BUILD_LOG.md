@@ -25,3 +25,10 @@
 **Learned:** The new pricing test exposed that batch entries relied on the page heading for units. Each row now gives the unit explicitly.  
 **Stuck on:** Production backup needs an authenticated container shell. Live report performance was 79–81. Recheck after deployment. Provider verification and interviews remain open.  
 **Tomorrow:** Review the mobile results and use interview findings to refine the recommendations.
+
+## Day 5 — 2026-12-26
+**Hours worked:** <0.1 so far  
+**Shipped today:** Verified the volume copy against the source, fast-forwarded main and deployed 0ff109a. Confirmed the process opened /data/prefix.db and both previous reports still served their data and PNG previews. Revoked the temporary SSH key.  
+**Learned:** After reserving space for the pending report, deployed layout shift fell from 0.343 to zero. Mobile performance reached 98–100 across three report runs.  
+**Stuck on:** Live provider credentials and interview evidence remain outstanding. The rollback copy shares the volume with the live database.  
+**Tomorrow:** Finish the retrospective and interview notes from real evidence, run final checks and verify the submission links.

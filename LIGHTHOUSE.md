@@ -1,3 +1,12 @@
+# December 26 production verification
+
+Railway revision 0ff109a passed all three mobile targets on each run. Lighthouse 13.9.1 used the same URLs and settings as the baseline below. All six runs reported zero cumulative layout shift and no run warnings.
+
+| Page | Performance | Accessibility | Best practices |
+|---|---|---|---|
+| Editor | 99 / 100 / 99 | 100 / 100 / 100 | 100 / 100 / 100 |
+| Report | 98 / 99 / 100 | 100 / 100 / 100 | 100 / 100 / 100 |
+
 # Mobile audit · December 25, 2026
 
 Lighthouse 13.9.1, default mobile simulation in headless Chromium. Three independent navigations per deployed URL. No credentials or paid integrations used. Targets are 85 performance, 90 accessibility and 90 best practices.
