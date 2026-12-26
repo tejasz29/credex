@@ -1,4 +1,5 @@
 import express from 'express'
+import {isIP} from 'node:net'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
@@ -26,6 +27,16 @@ async function query(sql:string,...params:string[]){
 }
 await query('CREATE TABLE IF NOT EXISTS records (id TEXT PRIMARY KEY, body TEXT NOT NULL)')
 await query('CREATE TABLE IF NOT EXISTS limits (id TEXT PRIMARY KEY, hits INTEGER NOT NULL)')
+// Railway's public HTTP edge supplies the originating address.
+function clientAddress(req:express.Request){
+ if(env.RAILWAY_ENVIRONMENT_ID){
+  const address=req.get('X-Real-IP')
+  if(address && isIP(address))return address
+  return req.socket.remoteAddress || 'unknown'
+ }
+ return req.ip || 'unknown'
+}
+
 async function allow(key:string,max:number,increment=1){
  const id=new Date().toISOString().slice(0,10)+key
  const row=await query('INSERT INTO limits VALUES ($1,$2) ON CONFLICT(id) DO UPDATE SET hits=limits.hits+excluded.hits RETURNING hits',id,String(increment))
@@ -41,7 +52,7 @@ app.use(express.static('public'))
 app.get('/catalog',(_,res)=>res.json({models,tasks,quality,booking:env.BOOK_URL||''}))
 app.post('/reports',async(req,res)=>{
  const lines=workload.parse(req.body).map(calculate)
- if(!await allow('report:'+req.ip,200))return res.sendStatus(429)
+ if(!await allow('report:'+clientAddress(req),200))return res.sendStatus(429)
  const id=randomUUID()
  const current=lines.reduce((n,l)=>n+l.current,0)
  const after=lines.reduce((n,l)=>n+l.after,0)
@@ -69,7 +80,7 @@ app.post('/intake',async(req,res)=>{
  const description=z.string().trim().min(5).max(1200).parse(req.body?.description)
  if(!env.OPENAI_API_KEY || !durable)return res.sendStatus(503)
  const body=requestBody(description)
- if(!await allow('ai:'+req.ip,8))return res.sendStatus(429)
+ if(!await allow('ai:'+clientAddress(req),8))return res.sendStatus(429)
  // Retain the previous global key so today's earlier attempts still count.
  if(!await allow('global',dailyAttempts) ||
     !await allow('reserved-usd-micros',5_000_000,reserveMicros))
@@ -83,7 +94,7 @@ app.post('/intake',async(req,res)=>{
  }catch{res.sendStatus(502)}
 })
 app.post('/lead',async(req,res)=>{
- if(!await allow('lead:'+req.ip,5))return res.sendStatus(429)
+ if(!await allow('lead:'+clientAddress(req),5))return res.sendStatus(429)
  const lead=z.strictObject({id:z.uuid(),email:z.email().max(254),company:z.string().max(100),role:z.string().max(80),band:z.string().max(40),alerts:z.boolean(),callRequested:z.boolean().default(false)}).parse(req.body)
  const snapshot=await report(lead.id)
  if(!snapshot)return res.sendStatus(404)

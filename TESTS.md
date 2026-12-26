@@ -19,3 +19,5 @@ The browser suite delays a simulated intake response during a manual edit and ve
 The catalog suite also verifies that PROMPTS.md reproduces the exact current instructions and structured schema serialized by the intake adapter.
 
 Snapshot verification also changes a synthetic lead and counter without changing table sizes. The test checks that --verify-only rejects both changes and keeps the email out of logs.
+
+providers.test.mjs also simulates two Railway visitors behind the same proxy, verifies independent request limits and checks the fallback for an invalid client IP header.
